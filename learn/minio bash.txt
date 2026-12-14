@@ -1,0 +1,374 @@
+Invoke-WebRequest `
+  https://dl.min.io/aistor/minio/release/windows-amd64/minio `
+  -OutFile C:\minio.exe
+
+
+New-Item -ItemType Directory -Force C:\minio\data
+
+
+
+C:\minio.exe server C:\minio\data --license C:\minio\minio.license
+
+
+
+
+Write-Host "`n========== WINDOWS BUILD =========="
+Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" |
+    Select-Object ProductName, DisplayVersion, CurrentBuild, UBR
+
+Write-Host "`n========== WSL STATUS =========="
+wsl --status
+
+Write-Host "`n========== WSL DISTRIBUTIONS =========="
+wsl --list --verbose
+
+Write-Host "`n========== MINIO NETWORK =========="
+Test-NetConnection dl.min.io -Port 443
+
+Write-Host "`n========== DOWNLOADED FILE =========="
+if (Test-Path C:\minio\minio.exe) {
+    Get-Item C:\minio\minio.exe | Select-Object FullName, Length
+}
+
+
+
+Write-Host "`n========== UBUNTU VERSION =========="
+wsl -d Ubuntu -- bash -lc "cat /etc/os-release"
+
+Write-Host "`n========== LINUX ARCHITECTURE =========="
+wsl -d Ubuntu -- uname -m
+
+Write-Host "`n========== GO VERSION IN UBUNTU =========="
+wsl -d Ubuntu -- bash -lc "go version"
+
+Write-Host "`n========== GITHUB CONNECTION =========="
+wsl -d Ubuntu -- bash -lc "curl -I -L --connect-timeout 10 https://github.com"
+
+Write-Host "`n========== MINIO CONNECTION =========="
+wsl -d Ubuntu -- bash -lc "curl -I -L --connect-timeout 10 https://dl.min.io"
+
+
+
+Write-Host "`n========== GO DOWNLOAD =========="
+wsl -d Ubuntu -- bash -lc "curl -I -L --connect-timeout 10 https://go.dev/dl/go1.26.11.linux-amd64.tar.gz"
+
+Write-Host "`n========== GO MODULE PROXY =========="
+wsl -d Ubuntu -- bash -lc "curl -I --connect-timeout 10 https://proxy.golang.org"
+
+Write-Host "`n========== AVAILABLE DISK =========="
+wsl -d Ubuntu -- bash -lc "df -h /"
+
+
+Write-Host "`n========== MINIO EXECUTABLE ==========" -ForegroundColor Cyan
+
+Get-Command minio -ErrorAction SilentlyContinue |
+    Select-Object Source
+
+Write-Host "`n========== MINIO VERSION ==========" -ForegroundColor Cyan
+
+& "C:\Program Files\minio\minio.exe" --version
+
+Write-Host "`n========== MINIO ENVIRONMENT ==========" -ForegroundColor Cyan
+
+Get-ChildItem Env: |
+    Where-Object { $_.Name -match '^MINIO_' } |
+    Select-Object Name, @{
+        Name = "Value"
+        Expression = {
+            if ($_.Name -match 'SECRET|PASSWORD') {
+                "***"
+            } else {
+                $_.Value
+            }
+        }
+    }
+
+
+
+
+Write-Host "`n========== MINIO PROCESS ==========" -ForegroundColor Cyan
+
+Get-Process minio -ErrorAction SilentlyContinue |
+    Select-Object Id, ProcessName, Path, StartTime
+
+Write-Host "`n========== MINIO PORTS ==========" -ForegroundColor Cyan
+
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -in @(9000, 9001) } |
+    Select-Object LocalAddress, LocalPort, OwningProcess
+
+Write-Host "`n========== MINIO EXECUTABLE PATH ==========" -ForegroundColor Cyan
+
+Get-Command minio -ErrorAction SilentlyContinue |
+    Format-List Name, Source, CommandType
+
+
+
+$dataPath = "C:\data\minio"
+
+if (-not (Test-Path $dataPath)) {
+    New-Item -ItemType Directory -Path $dataPath -Force | Out-Null
+}
+
+Write-Host "`n========== MINIO DATA DIRECTORY ==========" -ForegroundColor Cyan
+
+Get-Item $dataPath |
+    Select-Object FullName, Attributes, CreationTime
+
+Write-Host "`n========== DIRECTORY ACCESS ==========" -ForegroundColor Cyan
+
+Test-Path $dataPath -PathType Container
+
+
+
+
+
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+
+$secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', 'A').Replace('/', 'B')
+
+Write-Host "`n========== MINIO CREDENTIALS ==========" -ForegroundColor Cyan
+Write-Host "MINIO_ROOT_USER=umpadmin"
+Write-Host "MINIO_ROOT_PASSWORD=$secret" -ForegroundColor Yellow
+
+
+
+$minioPath = "C:\Windows\system32\minio.exe"
+$dataPath = "C:\data\minio"
+
+$env:MINIO_ROOT_USER = "umpadmin"
+
+if ([string]::IsNullOrWhiteSpace($secret)) {
+    $securePassword = Read-Host "Enter your saved MinIO password" -AsSecureString
+    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+
+    try {
+        $secret = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+    }
+    finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+    }
+}
+
+$env:MINIO_ROOT_PASSWORD = $secret
+
+$process = Start-Process `
+    -FilePath $minioPath `
+    -ArgumentList @(
+        "server",
+        "`"$dataPath`"",
+        "--address", ":9000",
+        "--console-address", ":9001"
+    ) `
+    -PassThru
+
+Start-Sleep -Seconds 3
+
+Write-Host "`n========== MINIO PROCESS ==========" -ForegroundColor Cyan
+
+Get-Process -Id $process.Id |
+    Select-Object Id, ProcessName, StartTime
+
+Write-Host "`n========== MINIO PORTS ==========" -ForegroundColor Cyan
+
+Get-NetTCPConnection -State Listen |
+    Where-Object { $_.LocalPort -in @(9000, 9001) } |
+    Select-Object LocalAddress, LocalPort, OwningProcess
+
+
+
+$minioPath = "C:\Program Files\minio\minio.exe"
+$dataPath = "C:\data\minio"
+
+Write-Host "`n========== EXECUTABLE CHECK ==========" -ForegroundColor Cyan
+
+if (-not (Test-Path $minioPath)) {
+    throw "MinIO executable not found: $minioPath"
+}
+
+& $minioPath --version
+
+Write-Host "`n========== START MINIO SERVER ==========" -ForegroundColor Cyan
+
+$logOut = "$env:TEMP\ump-minio-output.log"
+$logErr = "$env:TEMP\ump-minio-error.log"
+
+$process = Start-Process `
+    -FilePath $minioPath `
+    -ArgumentList @(
+        "server",
+        $dataPath,
+        "--address", ":9000",
+        "--console-address", ":9001"
+    ) `
+    -RedirectStandardOutput $logOut `
+    -RedirectStandardError $logErr `
+    -PassThru
+
+Start-Sleep -Seconds 4
+
+Write-Host "`n========== PROCESS ==========" -ForegroundColor Cyan
+
+Get-Process -Id $process.Id -ErrorAction SilentlyContinue |
+    Select-Object Id, ProcessName, StartTime
+
+Write-Host "`n========== PORTS ==========" -ForegroundColor Cyan
+
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -in @(9000, 9001) } |
+    Select-Object LocalAddress, LocalPort, OwningProcess
+
+Write-Host "`n========== ERROR LOG ==========" -ForegroundColor Cyan
+
+if (Test-Path $logErr) {
+    Get-Content $logErr -Tail 20
+}
+
+
+
+
+
+
+
+Write-Host "`n========== MINIO PROCESS ==========" -ForegroundColor Cyan
+
+Get-Process minio -ErrorAction SilentlyContinue |
+    Select-Object Id, ProcessName, StartTime
+
+Write-Host "`n========== MINIO STANDARD OUTPUT ==========" -ForegroundColor Cyan
+
+Get-Content "$env:TEMP\ump-minio-output.log" -Tail 40
+
+Write-Host "`n========== MINIO ERROR OUTPUT ==========" -ForegroundColor Cyan
+
+Get-Content "$env:TEMP\ump-minio-error.log" -Tail 40
+
+Write-Host "`n========== PORT CHECK ==========" -ForegroundColor Cyan
+
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+    Where-Object { $_.LocalPort -in @(9000, 9001) } |
+    Format-Table LocalAddress, LocalPort, OwningProcess -AutoSize
+
+Write-Host "`n========== S3 HEALTH CHECK ==========" -ForegroundColor Cyan
+
+try {
+    Invoke-WebRequest "http://127.0.0.1:9000/minio/health/live" -UseBasicParsing
+}
+catch {
+    Write-Host $_.Exception.Message -ForegroundColor Yellow
+}
+
+
+
+
+
+
+
+Write-Host "`n========== MINIO PROCESSES ==========" -ForegroundColor Cyan
+
+Get-Process minio -ErrorAction SilentlyContinue |
+    Select-Object Id, ProcessName, Path
+
+Write-Host "`n========== MINIO EXECUTABLES ==========" -ForegroundColor Cyan
+
+$paths = @(
+    "C:\Program Files\minio",
+    "C:\Windows\System32\minio.exe"
+)
+
+foreach ($path in $paths) {
+    if (Test-Path $path) {
+        Get-Item $path |
+            Select-Object FullName, Length, Attributes, LastWriteTime
+    }
+}
+
+Write-Host "`n========== MINIO SERVICES ==========" -ForegroundColor Cyan
+
+Get-CimInstance Win32_Service |
+    Where-Object {
+        $_.Name -match "minio" -or $_.DisplayName -match "minio"
+    } |
+    Select-Object Name, State, StartMode, PathName
+
+Write-Host "`n========== MINIO DATA ==========" -ForegroundColor Cyan
+
+Get-ChildItem "C:\data\minio" -Force -ErrorAction SilentlyContinue |
+    Select-Object Name, Mode, LastWriteTime
+
+
+
+
+
+
+
+Write-Host "`n========== MINIO COMMAND ==========" -ForegroundColor Cyan
+
+Get-Command minio -All -ErrorAction SilentlyContinue |
+    Select-Object Name, CommandType, Source, Definition
+
+Write-Host "`n========== EXECUTABLE DETAILS ==========" -ForegroundColor Cyan
+
+$files = @(
+    "C:\Program Files\minio\minio.exe",
+    "C:\Windows\System32\minio.exe"
+)
+
+foreach ($path in $files) {
+    if (Test-Path $path -PathType Leaf) {
+        $file = Get-Item $path
+
+        [PSCustomObject]@{
+            Path        = $file.FullName
+            SizeMB      = [math]::Round($file.Length / 1MB, 2)
+            FileVersion = $file.VersionInfo.FileVersion
+            Description = $file.VersionInfo.FileDescription
+            Product     = $file.VersionInfo.ProductName
+            SHA256      = (Get-FileHash $path -Algorithm SHA256).Hash
+        }
+    }
+}
+
+Write-Host "`n========== MINIO ENVIRONMENT VARIABLE NAMES ==========" -ForegroundColor Cyan
+
+Get-ChildItem Env: |
+    Where-Object { $_.Name -like "MINIO_*" } |
+    Select-Object -ExpandProperty Name
+
+
+
+
+
+#delete minio
+
+$paths = @(
+    "C:\Program Files\minio",
+    "C:\Windows\System32\minio.exe",
+    "C:\data\minio"
+)
+
+foreach ($path in $paths) {
+    if (Test-Path $path) {
+        Remove-Item -LiteralPath $path -Recurse -Force
+        Write-Host "Removed: $path" -ForegroundColor Yellow
+    }
+    else {
+        Write-Host "Not found: $path" -ForegroundColor DarkGray
+    }
+}
+
+Write-Host "`n========== VERIFICATION ==========" -ForegroundColor Cyan
+
+Get-Command minio -All -ErrorAction SilentlyContinue
+
+foreach ($path in $paths) {
+    [PSCustomObject]@{
+        Path   = $path
+        Exists = Test-Path $path
+    }
+}
+
+

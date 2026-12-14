@@ -1,0 +1,318 @@
+curl.exe -L `
+  --retry 10 `
+  --retry-delay 5 `
+  --retry-all-errors `
+  -C - `
+  -o mongodb-windows-x86_64-4.4.32.zip `
+  "https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-4.4.32.zip"
+
+
+Start-Service MongoDB
+
+Get-Service -Name MongoDB -ErrorAction SilentlyContinue
+
+mongosh --version
+
+
+
+mongod --version
+
+
+
+mongosh "mongodb://localhost:27017" --quiet --eval "db.version()"
+
+
+
+Get-Command mongod -ErrorAction SilentlyContinue |
+    Select-Object Source
+
+Get-Command mongosh -ErrorAction SilentlyContinue |
+    Select-Object Source
+
+
+Get-Service -Name MongoDB -ErrorAction SilentlyContinue
+
+mongosh "mongodb://localhost:27017" --quiet --eval "db.version()"
+
+Get-Command mongod,mongosh -ErrorAction SilentlyContinue | Select-Object Name,Source
+
+
+
+
+sc.exe qc MongoDB
+
+
+اطلاعات کامل سرویس
+
+Get-CimInstance Win32_Service -Filter "Name='MongoDB'" |
+    Format-List Name, State, StartMode, PathName, StartName
+
+بررسی مسیر نصب از Registry
+
+Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\MongoDB" |
+    Format-List ImagePath, Start
+
+
+
+بررسی فایل‌های نصب
+
+$paths = @(
+    "C:\Program Files\MongoDB\Server",
+    "C:\Program Files\MongoDB\Tools",
+    "C:\data\db",
+    "C:\data\log"
+)
+
+foreach ($path in $paths) {
+    Write-Host "`n--- $path ---"
+    if (Test-Path $path) {
+        Get-ChildItem $path -Force
+    } else {
+        Write-Host "Not found"
+    }
+}
+
+
+بررسی خطای Windows Service
+
+Get-WinEvent -FilterHashtable @{
+    LogName = 'System'
+    ProviderName = 'Service Control Manager'
+    StartTime = (Get-Date).AddHours(-2)
+} -MaxEvents 30 |
+Where-Object { $_.Message -match 'MongoDB' } |
+Format-List TimeCreated, Id, LevelDisplayName, Message
+
+
+
+
+
+
+
+
+محتوای فایل تنظیمات رو ببینیم:
+Get-Content "C:\Program Files\MongoDB\Server\8.0\bin\mongod.cfg"
+
+
+
+
+بررسی کنیم فایل‌های اجرایی واقعاً وجود دارن:
+Get-ChildItem "C:\Program Files\MongoDB\Server\8.0\bin" |
+    Where-Object {
+        $_.Name -match 'mongod|mongos'
+    } |
+    Select-Object Name, Length, FullName
+
+
+
+پوشه‌های Data و Log رو پیدا کنیم:
+Get-ChildItem "C:\Program Files\MongoDB\Server\8.0" -Recurse -Directory |
+    Select-Object FullName
+
+
+
+Stop-Service MongoDB -Force -ErrorAction SilentlyContinue
+
+
+
+# وضعیت سرویس فعلی
+Get-Service MongoDB
+
+# بررسی پردازش MongoDB
+Get-Process mongod -ErrorAction SilentlyContinue
+
+# بررسی تنظیمات نصب قبلی
+Get-Content "C:\Program Files\MongoDB\Server\8.0\mongod.cfg"
+
+# بررسی وجود دیتادایرکتوری
+Test-Path "C:\Program Files\MongoDB\Server\8.0\data"
+
+# حجم دیتای فعلی
+$path = "C:\Program Files\MongoDB\Server\8.0\data"
+
+if (Test-Path $path) {
+    Get-ChildItem $path -Recurse -File -ErrorAction SilentlyContinue |
+        Measure-Object -Property Length -Sum
+}
+
+# فضای خالی درایو C
+Get-PSDrive C
+
+Get-ChildItem "C:\Program Files\MongoDB\Server"
+
+
+Test-Path "C:\Program Files\MongoDB\Server\4.4\bin\mongod.exe"
+
+
+& "C:\Program Files\MongoDB\Server\4.4\bin\mongod.exe" --version
+
+
+
+
+@'
+storage:
+  dbPath: C:\data\mongodb-4.4\db
+
+systemLog:
+  destination: file
+  logAppend: true
+  path: C:\data\mongodb-4.4\log\mongod.log
+
+net:
+  port: 27017
+  bindIp: 127.0.0.1
+'@ | Set-Content -Encoding ASCII "C:\Program Files\MongoDB\Server\4.4\mongod.cfg"
+
+
+& "C:\Program Files\MongoDB\Server\4.4\bin\mongod.exe" --config "C:\Program Files\MongoDB\Server\4.4\mongod.cfg"
+
+
+@'
+storage:
+  dbPath: C:\data\mongodb-4.4\db
+
+systemLog:
+  destination: file
+  logAppend: true
+  path: C:\data\mongodb-4.4\log\mongod.log
+
+net:
+  port: 27017
+  bindIp: 127.0.0.1
+'@ | Set-Content -Encoding ASCII "C:\data\mongodb-4.4\mongod.cfg"
+
+
+
+& "C:\Program Files\MongoDB\Server\4.4\bin\mongod.exe" --config "C:\data\mongodb-4.4\mongod.cfg"
+
+
+Test-NetConnection 127.0.0.1 -Port 27017
+
+محیط Mongo Shell
+& "C:\Program Files\MongoDB\Server\4.4\bin\mongo.exe" "mongodb://127.0.0.1:27017"
+
+shells
+
+db.adminCommand({ ping: 1 })
+
+
+use ump_dev
+
+
+db.connection_tests.insertOne({
+    project: "universal-matching-platform",
+    version: "4.4.32",
+    status: "connected",
+    createdAt: new Date()
+})
+
+
+db.connection_tests.find().pretty()
+
+
+show dbs
+
+
+exit
+
+
+use universal_matching_platform
+
+show collections
+
+db.getCollectionNames().forEach(function(name) {
+    print("\n========== " + name + " ==========")
+    printjson(db.getCollection(name).getIndexes())
+    print("Documents: " + db.getCollection(name).countDocuments({}))
+})
+
+
+
+
+$dataPath = "C:\data\mongodb-4.4\db"
+
+Write-Host "===== EXISTING DATABASE ====="
+Get-ChildItem -LiteralPath $dataPath -Force |
+    Select-Object Name, Length, LastWriteTime
+
+Write-Host "`n===== LOCK FILE ====="
+Test-Path (Join-Path $dataPath "mongod.lock")
+
+
+
+
+
+Get-Process mongod -ErrorAction SilentlyContinue
+
+
+
+
+& "C:\Program Files\MongoDB\Server\4.4\bin\mongod.exe" `
+    --dbpath "C:\data\mongodb-4.4\db" `
+    --bind_ip 127.0.0.1 `
+    --port 27017 `
+    --logpath "C:\data\mongodb-4.4\mongod.log" `
+    --logappend
+
+
+
+
+# and check in new powershell
+
+Test-NetConnection 127.0.0.1 -Port 27017 |
+    Select-Object ComputerName, RemotePort, TcpTestSucceeded
+
+# output TcpTestSucceeded : True
+
+
+
+Write-Host "===== MONGODB CONFIG REFERENCES ====="
+
+Get-ChildItem . -Recurse -File -Include *.go,*.env,*.yaml,*.yml,*.json,*.toml |
+    Where-Object {
+        $_.FullName -notmatch '[\\/](vendor|\.git|node_modules|build|data)[\\/]'
+    } |
+    Select-String -Pattern 'mongo:27017|MONGODB_URI|MONGO_URI|MONGO_HOST|MONGODB_HOST|mongodb://' |
+    ForEach-Object {
+        [PSCustomObject]@{
+            File = $_.Path
+            Line = $_.LineNumber
+            Match = if ($_.Line -match 'mongo:27017') {
+                'mongo:27017'
+            } elseif ($_.Line -match 'MONGODB_URI') {
+                'MONGODB_URI'
+            } elseif ($_.Line -match 'MONGO_URI') {
+                'MONGO_URI'
+            } elseif ($_.Line -match 'MONGO_HOST') {
+                'MONGO_HOST'
+            } elseif ($_.Line -match 'MONGODB_HOST') {
+                'MONGODB_HOST'
+            } else {
+                'mongodb://'
+            }
+        }
+    } |
+    Format-Table -AutoSize
+
+
+
+
+
+
+
+
+
+
+
+
+
+$path = ".\internal\node\server.go"
+$content = Get-Content $path -Raw
+
+$content = $content.Replace('"strings"','"strings"' + "`r`n" + "`t`"strconv"")
+
+$content = $content.Replace('"time"','"time"' + "`r`n" + "`t`"context"")
+
+$content = [regex]::Replace($content,'func formatInt\(value int64\) string \{[\s\S]*?func \(s \*Server\) writeStorageError','func formatInt(value int64) string {' + "`r`n" +"`t" + 'return strconv.FormatInt(value, 10)' + "`r`n" +'}' + "`r`n`r`n" +'func (s *Server) writeStorageError')
+
+Set-Content -Path $path -Value $content -Encoding utf8

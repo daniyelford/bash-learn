@@ -1,0 +1,2003 @@
+PS C:\xampp\htdocs\answeringMashin> docker ps
+CONTAINER ID   IMAGE       COMMAND                  CREATED        STATUS                   PORTS                                             NAMES
+3eeab2965ef5   mongo:7     "docker-entrypoint.s…"   19 hours ago   Up 9 minutes (healthy)   0.0.0.0:27017->27017/tcp, [::]:27017->27017/tcp   answeringmashin-mongodb
+358831d5cacc   mysql:8.0   "docker-entrypoint.s…"   8 months ago   Up 9 minutes             0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp       chat_mysql
+PS C:\xampp\htdocs\answeringMashin> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PS C:\xampp\htdocs\answeringMashin> docker exec -it answeringmashin-mongodb mongosh --eval "db.version()"
+
+7.0.41
+
+PS C:\xampp\htdocs\answeringMashin> docker exec -it answeringmashin-mongodb mongosh --eval "rs.status()"
+
+MongoServerError: not running with --replSet
+
+PS C:\xampp\htdocs\answeringMashin> docker inspect answeringmashin-mongodb 
+--format '{{json .Config.Cmd}}'
+
+["mongod"]
+
+PS C:\xampp\htdocs\answeringMashin> docker inspect answeringmashin-mongodb 
+--format '{{json .Mounts}}'
+
+[{"Type":"volume","Name":"f4079132ed1739865dfc5c732aa7b8189bbe0e6d78645c4aaadbd8faa7738f35","Source":"/var/lib/docker/volumes/f4079132ed1739865dfc5c732aa7b8189bbe0e6d78645c4aaadbd8faa7738f35/_data","Destination":"/data/configdb","Driver":"local","Mode":"","RW":true,"Propagation":""},{"Type":"volume","Name":"answeringmashin_mongodb_data","Source":"/var/lib/docker/volumes/answeringmashin_mongodb_data/_data","Destination":"/data/db","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
+
+PS C:\xampp\htdocs\answeringMashin> 
+
+
+
+
+
+
+
+
+docker compose up -d --force-recreate mongodb
+
+
+
+docker exec -it answeringmashin-mongodb mongosh --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})"
+
+
+
+docker exec -it answeringmashin-mongodb mongosh --eval "rs.status().members.map(m => ({name:m.name,stateStr:m.stateStr}))"
+
+
+
+
+
+
+docker compose config
+
+
+
+
+docker compose ps
+
+
+
+
+
+wsl --status
+wsl --list --verbose
+docker version
+
+
+
+
+wsl --shutdown
+
+
+
+
+docker info
+docker compose ps
+
+
+
+
+wsl --shutdown
+wsl --update
+
+
+wsl --list --verbose
+
+
+
+cd C:\xampp\htdocs\go-mongo-vue
+docker compose ps
+
+
+
+
+docker info
+docker compose config --services
+docker compose ps -a
+
+
+
+wsl --shutdown
+Start-Service com.docker.service
+
+
+
+
+wsl --shutdown
+Start-Service com.docker.service
+
+
+
+wsl --list --verbose
+docker info
+Get-Service com.docker.service
+
+
+docker compose build go
+
+
+
+S C:\xampp\htdocs\go-mongo-vue> Test-NetConnection proxy.golang.org -Port 443                
+                                                                                              
+ComputerName     : proxy.golang.org                                                           
+RemoteAddress    : 192.178.194.141                                                            
+RemotePort       : 443                                                                        
+InterfaceAlias   : Wi-Fi                                                                      
+SourceAddress    : 192.168.1.50                                                               
+TcpTestSucceeded : True
+
+
+
+PS C:\xampp\htdocs\go-mongo-vue> Invoke-WebRequest `
+>>   -Uri "https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.mod" `
+>>   -TimeoutSec 30
+
+
+StatusCode        : 200
+StatusDescription : OK
+Content           : module github.com/cespare/xxhash/v2
+                    
+                    go 1.11
+                    
+RawContent        : HTTP/1.1 200 OK
+                    Access-Control-Allow-Headers: Range
+                    Access-Control-Allow-Origin: *
+                    Access-Control-Expose-Headers: Content-Range, Content-Length
+                    Content-Security-Policy-Report-Only: script-src 'non...
+Forms             : {}
+Headers           : {[Access-Control-Allow-Headers, Range], [Access-Control-Allow-Origin, 
+                    [Content-Security-Policy-Report-Only, script-src 'none'; form-action 
+                    'none'; frame-src 'none'; report-uri 
+                    https://csp.withgoogle.com/csp/goa-fa2dfb7c_2]...}
+Images            : {}
+InputFields       : {}
+Links             : {}
+ParsedHtml        : System.__ComObject
+RawContentLength  : 45
+
+
+
+PS C:\xampp\htdocs\go-mongo-vue> docker run --rm golang:1.26.4-alpine sh -c "wget -T 30 -S -O 
+/dev/null https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.mod"
+
+Unable to find image 'golang:1.26.4-alpine' locally
+1.26.4-alpine: Pulling from library/golang
+Digest: sha256:3ad57304ad93bbec8548a0437ad9e06a455660655d9af011d58b993f6f615648
+Status: Downloaded newer image for golang:1.26.4-alpine
+Connecting to proxy.golang.org (192.178.194.141:443)
+  HTTP/1.1 200 OK
+  Accept-Ranges: bytes
+  Access-Control-Allow-Headers: Range
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length
+  Content-Length: 45
+  Content-Security-Policy-Report-Only: script-src 'none'; form-action 'none'; frame-src 'none'; report-uri https://csp.withgoogle.com/csp/goa-fa2dfb7c_2
+  Cross-Origin-Opener-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  X-Xss-Protection: 0
+  Date: Sat, 07 Nov 2026 05:06:07 GMT
+  Expires: Sat, 07 Nov 2026 08:06:07 GMT
+  Cache-Control: public, max-age=10800
+  Age: 9053
+  Last-Modified: Thu, 04 Apr 2024 20:03:58 GMT
+  ETag: "a090f8eaaf59cc2adf163299ebefe797e1dca3f6add2c8e88a6a3b90ba538b02"
+  Content-Type: text/plain; charset=UTF-8
+  Alt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+  Connection: close
+  
+saving to '/dev/null'
+null                 100% |********************************|    45  0:00:00 ETA
+'/dev/null' saved
+PS C:\xampp\htdocs\go-mongo-vue> 
+
+
+
+
+docker run --rm golang:1.26.4-alpine sh -c "wget -T 60 -S -O /dev/null https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.zip"
+
+
+
+
+
+
+docker run --rm golang:1.26.4-alpine sh -c "for p in https://goproxy.io https://goproxy.cn; do echo ==== $p ====; wget -T 60 -S -O /dev/null $p/github.com/klauspost/compress/@v/v1.18.0.zip; done"
+
+
+
+
+docker run --rm golang:1.26.4-alpine wget -T 60 -S -O /dev/null https://goproxy.io/github.com/klauspost/compress/@v/v1.18.0.zip
+
+
+
+docker run --rm golang:1.26.4-alpine wget -T 60 -S -O /dev/null https://goproxy.io/github.com/klauspost/compress/@v/v1.18.0.zip
+
+
+
+docker run --rm golang:1.26.4-alpine wget -T 60 -S -O /dev/null https://goproxy.io/github.com/klauspost/compress/@v/v1.18.0.zip
+
+
+دانلود پروکسی
+docker run --rm golang:1.26.4-alpine wget -T 60 -S -O /dev/null https://goproxy.cn/github.com/klauspost/compress/@v/v1.18.0.zip
+
+
+
+
+
+تغییر پروکسی بر اساس ارائه دهنده ای که پکیجش دانلود شده
+ENV GOPROXY=https://goproxy.io,direct
+
+
+
+اجرای 5 بار تلاش برای دانلود 
+
+RUN set -eux; \
+    for attempt in 1 2 3 4 5; do \
+        if go mod download; then \
+            exit 0; \
+        fi; \
+        echo "Go module download failed. Retry $attempt/5..."; \
+        sleep 5; \
+    done; \
+    exit 1
+
+
+
+
+
+
+
+
+
+
+
+# Replace the Windows path inside the container
+RUN go mod edit -dropreplace=github.com/daniyelford/NeuroCallAi \
+    && go mod edit -replace=github.com/daniyelford/NeuroCallAi=/app/NeuroCallAi \
+    && go mod edit -json
+
+
+
+
+
+# Backend source
+COPY go-mongo-vue/go/ ./
+
+RUN go build -o server .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+docker info | Select-String -Pattern "Proxy|Registry"
+
+
+
+
+docker image ls --format "table {{.Repository}}`t{{.Tag}}`t{{.ID}}"
+
+
+
+
+docker pull golang:1.26.4-bookworm
+docker pull debian:bookworm-slim
+
+
+
+
+
+
+docker pull golang:1.26.4-bookworm
+docker pull debian:bookworm-slim
+
+
+
+
+
+
+
+docker image ls golang
+docker image ls debian
+docker info
+
+
+
+docker pull mirror.gcr.io/library/golang:1.26.4-bookworm
+
+docker pull mirror.gcr.io/library/debian:bookworm-slim
+
+
+
+
+Write-Host "`n--- Existing Go image ---"
+docker run --rm --entrypoint sh dnylfrd/go-mongo-vue:go-1 -c "cat /etc/os-release; echo '--- LIBC ---'; ldd --version 2>&1 | head -n 2"
+
+Write-Host "`n--- Chat server image ---"
+docker run --rm --entrypoint sh chat_server-go:latest -c "cat /etc/os-release; echo '--- LIBC ---'; ldd --version 2>&1 | head -n 2"
+
+Write-Host "`n--- Image history ---"
+docker history --no-trunc chat_server-go:latest
+
+
+
+docker run --rm --entrypoint sh chat_server-go:latest -c '
+echo "--- Go ---"
+go version
+go env GOROOT GOPATH GOTOOLCHAIN
+
+echo "--- GCC ---"
+gcc --version | head -n 1
+
+echo "--- G++ ---"
+g++ --version | head -n 1
+
+echo "--- Sherpa native dependencies ---"
+ldconfig -p | grep -E "libgomp|libstdc\+\+|libgcc"
+'
+
+
+
+
+
+
+
+
+Write-Host "`n--- Go ---"
+docker run --rm --entrypoint go chat_server-go:latest version
+
+Write-Host "`n--- GCC ---"
+docker run --rm --entrypoint gcc chat_server-go:latest --version
+
+Write-Host "`n--- G++ ---"
+docker run --rm --entrypoint g++ chat_server-go:latest --version
+
+Write-Host "`n--- Native libraries ---"
+docker run --rm --entrypoint ldconfig chat_server-go:latest -p
+
+
+
+Write-Host "`n--- Go installation in Alpine ---"
+docker run --rm --entrypoint go golang:1.26.4-alpine env GOROOT
+
+Write-Host "`n--- Go binary in Alpine ---"
+docker run --rm --entrypoint sh golang:1.26.4-alpine -c "ls -lh /usr/local/go/bin/go; ldd /usr/local/go/bin/go 2>&1"
+
+Write-Host "`n--- Go installation in Debian image ---"
+docker run --rm --entrypoint sh chat_server-go:latest -c "ls -ld /usr/local/go /usr/local/go/bin/go 2>&1"
+
+
+
+
+
+
+docker run --rm --entrypoint sh chat_server-go:latest -c "GOTOOLCHAIN=go1.26.4 go version"
+
+
+
+
+
+docker run --rm --entrypoint sh golang:1.26.4-alpine -c "
+echo '--- MUSL LOADER ---'
+ls -lh /lib/ld-musl-x86_64.so.1
+echo '--- MUSL LIBRARIES ---'
+find /lib /usr/lib -maxdepth 2 -name '*musl*' -o -name 'libgcc_s.so.1'
+echo '--- GO EXECUTABLE ---'
+file /usr/local/go/bin/go
+echo '--- GO TOOLCHAIN ---'
+ls -lh /usr/local/go/pkg/tool/linux_amd64/ | head
+"
+
+
+
+
+
+
+
+
+# Create temporary containers
+$alpine = (docker create golang:1.26.4-alpine).Trim()
+$debian = (docker run -d --name go-toolchain-test --entrypoint sh chat_server-go:latest -c "sleep 300").Trim()
+
+# Copy Go 1.26.4 toolchain
+docker cp "${alpine}:/usr/local/go/." "${debian}:/usr/local/go"
+
+# Copy musl runtime files
+docker cp "${alpine}:/lib/ld-musl-x86_64.so.1" "${debian}:/lib/"
+docker cp "${alpine}:/lib/libc.musl-x86_64.so.1" "${debian}:/lib/"
+
+# Test Go and CGO
+docker exec $debian sh -c 'export PATH=/usr/local/go/bin:$PATH; export GOTOOLCHAIN=local; go version; go env GOROOT GOOS GOARCH CGO_ENABLED; gcc --version | head -n 1'
+
+# Cleanup
+docker rm -f $debian
+docker rm $alpine
+
+
+
+
+
+
+$work = "$env:TEMP\go1264-toolchain"
+
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+
+# Create Alpine container
+$alpine = (docker create golang:1.26.4-alpine).Trim()
+
+# Export Go toolchain to Windows
+docker cp "${alpine}:/usr/local/go" "$work"
+
+# Export musl libraries to Windows
+docker cp "${alpine}:/lib/ld-musl-x86_64.so.1" "$work"
+docker cp "${alpine}:/lib/libc.musl-x86_64.so.1" "$work"
+
+# Create Debian test container
+$debian = (docker run -d --name go-toolchain-test --entrypoint sh chat_server-go:latest -c "sleep 300").Trim()
+
+# Replace Go toolchain
+docker exec $debian rm -rf /usr/local/go
+docker cp "$work\go" "${debian}:/usr/local/"
+
+# Install musl runtime files
+docker cp "$work\ld-musl-x86_64.so.1" "${debian}:/lib/"
+docker cp "$work\libc.musl-x86_64.so.1" "${debian}:/lib/"
+
+# Test
+docker exec $debian sh -c 'export PATH=/usr/local/go/bin:$PATH; export GOTOOLCHAIN=local; go version; go env GOROOT GOOS GOARCH CGO_ENABLED; gcc --version | head -n 1'
+
+# Cleanup
+docker rm -f $debian
+docker rm $alpine
+Remove-Item -Recurse -Force $work
+
+
+
+
+
+$GoCache = "$env:USERPROFILE\go\pkg\mod"
+
+Write-Host "--- Go module cache ---"
+Test-Path $GoCache
+
+Write-Host "`n--- Required dependencies ---"
+@(
+    "github.com/hajimehoshi/go-mp3@v0.3.4",
+    "github.com/k2-fsa/sherpa-onnx-go-linux@v1.13.8",
+    "github.com/k2-fsa/sherpa-onnx-go-windows@v1.13.8",
+    "github.com/klauspost/compress@v1.18.0"
+) | ForEach-Object {
+    $Path = Join-Path $GoCache $_
+    [PSCustomObject]@{
+        Module = $_
+        Exists = Test-Path $Path
+    }
+}
+
+
+
+
+$GoCache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+
+Write-Host "--- Cached module archives ---"
+
+@(
+    "github.com/hajimehoshi/go-mp3/@v/v0.3.4.zip",
+    "github.com/k2-fsa/sherpa-onnx-go-linux/@v/v1.13.8.zip",
+    "github.com/k2-fsa/sherpa-onnx-go-windows/@v/v1.13.8.zip",
+    "github.com/klauspost/compress/@v/v1.18.0.zip"
+) | ForEach-Object {
+    $Path = Join-Path $GoCache $_
+    [PSCustomObject]@{
+        Archive = $_
+        Exists  = Test-Path $Path
+    }
+}
+
+
+
+
+$GoCache = "$env:USERPROFILE\go\pkg\mod"
+
+Write-Host "--- Cache size ---"
+"{0:N2} GB" -f ((Get-ChildItem $GoCache -Recurse -File |
+    Measure-Object Length -Sum).Sum / 1GB)
+
+Write-Host "`n--- Cache directories ---"
+Get-ChildItem $GoCache -Directory | Select-Object -ExpandProperty Name
+
+
+
+
+
+
+$env:GOPROXY = "off"
+
+$Modules = @(
+    ".\go",
+    ".\go\NeuroCallAi"
+)
+
+foreach ($Module in $Modules) {
+    Write-Host "`n========== $Module =========="
+
+    Push-Location $Module
+
+    $Output = go mod download -json all 2>&1
+    $Output | Out-File "$env:TEMP\go-module-cache-check.txt"
+
+    $Dirs = $Output |
+        Select-String '"Dir":\s*"([^"]+)"' |
+        ForEach-Object {
+            if ($_.Line -match '"Dir":\s*"([^"]+)"') {
+                $Matches[1]
+            }
+        } |
+        Sort-Object -Unique
+
+    $Total = 0
+
+    foreach ($Dir in $Dirs) {
+        if (Test-Path $Dir) {
+            $Total += (Get-ChildItem $Dir -Recurse -File |
+                Measure-Object Length -Sum).Sum
+        }
+    }
+
+    Write-Host "Cached modules: $($Dirs.Count)"
+    Write-Host ("Required module size: {0:N2} MB" -f ($Total / 1MB))
+
+    Pop-Location
+}
+
+
+
+
+Write-Host "`n--- Docker Compose build configuration ---"
+docker compose config | Select-String -Pattern "context:|dockerfile:|additional_contexts:" -Context 2,2
+
+Write-Host "`n--- Current Dockerfile ---"
+Get-Content .\go\dockerfile
+
+Write-Host "`n--- Project dockerignore ---"
+if (Test-Path .\.dockerignore) {
+    Get-Content .\.dockerignore
+} else {
+    Write-Host "No project .dockerignore"
+}
+
+Write-Host "`n--- Parent dockerignore ---"
+if (Test-Path ..\.dockerignore) {
+    Get-Content ..\.dockerignore
+} else {
+    Write-Host "No parent .dockerignore"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Write-Host "`n--- Cache directory ---"
+$Cache = ".\go\.docker-cache"
+
+Test-Path $Cache
+
+if (Test-Path $Cache) {
+    Get-ChildItem $Cache -Force
+    Get-ChildItem $Cache -Recurse -File |
+        Measure-Object Length -Sum |
+        ForEach-Object {
+            "Files: $($_.Count)"
+            "Size: {0:N2} MB" -f ($_.Sum / 1MB)
+        }
+}
+
+Write-Host "`n--- Dockerignore ---"
+Get-Content .\.dockerignore
+
+Write-Host "`n--- Dockerfile COPY and cache paths ---"
+Select-String -Path .\go\Dockerfile -Pattern "WORKDIR|COPY go/|docker-cache|GOMODCACHE"
+
+
+
+
+
+
+
+
+
+$ErrorActionPreference = "Stop"
+
+$Source = "$env:USERPROFILE\go\pkg\mod"
+$Destination = Join-Path $PWD "go\.docker-cache"
+
+New-Item -ItemType Directory -Force $Destination | Out-Null
+
+$Modules = @(
+    ".\go",
+    ".\go\NeuroCallAi"
+)
+
+foreach ($Module in $Modules) {
+    Write-Host "`nProcessing $Module"
+
+    Push-Location $Module
+
+    $Output = & go mod download -json all 2>&1
+
+    if ($LASTEXITCODE -ne 0) {
+        Pop-Location
+        throw "Module cache check failed: $Module"
+    }
+
+    $Dirs = $Output |
+        Select-String '"Dir":\s*"([^"]+)"' |
+        ForEach-Object {
+            if ($_.Line -match '"Dir":\s*"([^"]+)"') {
+                $Matches[1]
+            }
+        } |
+        Sort-Object -Unique
+
+    Pop-Location
+
+    foreach ($Dir in $Dirs) {
+        $Relative = $Dir.Substring($Source.Length).TrimStart('\')
+        $Target = Join-Path $Destination "pkg\mod\$Relative"
+
+        New-Item -ItemType Directory -Force `
+            (Split-Path $Target) | Out-Null
+
+        Copy-Item $Dir $Target -Recurse -Force
+
+        $At = $Relative.LastIndexOf('@')
+
+        if ($At -gt 0) {
+            $ModulePath = $Relative.Substring(0, $At)
+            $DownloadSource = Join-Path $Source `
+                "cache\download\$ModulePath\@v"
+
+            if (Test-Path $DownloadSource) {
+                $DownloadTarget = Join-Path $Destination `
+                    "cache\download\$ModulePath\@v"
+
+                New-Item -ItemType Directory -Force `
+                    $DownloadTarget | Out-Null
+
+                Copy-Item "$DownloadSource\*" `
+                    $DownloadTarget -Recurse -Force
+            }
+        }
+    }
+
+    Write-Host "Copied $($Dirs.Count) modules."
+}
+
+$SumDB = Join-Path $Source "cache\download\sumdb"
+
+if (Test-Path $SumDB) {
+    Copy-Item $SumDB `
+        (Join-Path $Destination "cache\download\sumdb") `
+        -Recurse -Force
+}
+
+Write-Host "`n--- Result ---"
+
+Get-ChildItem $Destination -Recurse -File |
+    Measure-Object Length -Sum |
+    ForEach-Object {
+        "Files: $($_.Count)"
+        "Size: {0:N2} MB" -f ($_.Sum / 1MB)
+    }
+
+
+
+
+
+
+
+$env:GOPROXY = "off"
+
+$Modules = @(
+    ".\go",
+    ".\go\NeuroCallAi"
+)
+
+foreach ($Module in $Modules) {
+    Write-Host "`n========== $Module =========="
+
+    Push-Location $Module
+
+    go mod download -json all
+
+    Write-Host "Exit code: $LASTEXITCODE"
+
+    Pop-Location
+}
+
+
+
+$Cache = "$env:USERPROFILE\go\pkg\mod"
+
+$Modules = @(
+    "github.com/hajimehoshi/go-mp3@v0.3.4",
+    "github.com/k2-fsa/sherpa-onnx-go-linux@v1.13.8",
+    "github.com/k2-fsa/sherpa-onnx-go-macos@v1.13.8",
+    "github.com/k2-fsa/sherpa-onnx-go-windows@v1.13.8",
+    "github.com/klauspost/compress@v1.18.0",
+    "github.com/yuin/goldmark@v1.4.13",
+    "golang.org/x/mod@v0.27.0",
+    "golang.org/x/term@v0.35.0"
+)
+
+$Results = foreach ($Module in $Modules) {
+    $Path = Join-Path $Cache $Module
+
+    [PSCustomObject]@{
+        Module = $Module
+        Exists = Test-Path $Path
+    }
+}
+
+$Results | Format-Table -AutoSize
+
+
+
+
+
+$Cache = "$env:USERPROFILE\go\pkg\mod"
+
+$Paths = @(
+    "$Cache\cache\download",
+    "$Cache\github.com\hajimehoshi",
+    "$Cache\github.com\k2-fsa",
+    "$Cache\github.com\klauspost",
+    "$Cache\golang.org"
+)
+
+$Results = foreach ($Path in $Paths) {
+    if (Test-Path $Path) {
+        $Size = (Get-ChildItem $Path -Recurse -File |
+            Measure-Object -Property Length -Sum).Sum
+
+        [PSCustomObject]@{
+            Path   = $Path
+            SizeMB = [math]::Round($Size / 1MB, 2)
+        }
+    }
+}
+
+$Results | Format-Table -AutoSize
+
+
+
+
+
+
+$env:GOPROXY = "off"
+
+$Root = (Get-Location).Path
+$Modules = @(
+    "$Root\go",
+    "$Root\go\NeuroCallAi"
+)
+
+$Dependencies = foreach ($ModuleDir in $Modules) {
+    Push-Location $ModuleDir
+
+    go list -m -f '{{.Path}}@{{.Version}}' all
+
+    Pop-Location
+}
+
+$Dependencies = $Dependencies |
+    Sort-Object -Unique
+
+Write-Host "`nTotal unique dependencies: $($Dependencies.Count)"
+
+$Dependencies | Set-Content "$Root\docker-go-modules.txt"
+
+Write-Host "Saved: docker-go-modules.txt"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$Cache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+
+$Results = foreach ($Dependency in Get-Content "$Root\docker-go-modules.txt") {
+    if ($Dependency -match '^(.+)@([^@]+)$') {
+        $ModulePath = $Matches[1]
+        $Version = $Matches[2]
+
+        # Go module cache uses escaped uppercase letters.
+        $EscapedPath = $ModulePath -creplace '[A-Z]', '!$&'.ToLower()
+
+        $Zip = Join-Path $Cache "$EscapedPath\@v\$Version.zip"
+
+        [PSCustomObject]@{
+            Module = $Dependency
+            ZipExists = Test-Path $Zip
+            ZipSizeMB = if (Test-Path $Zip) {
+                [math]::Round((Get-Item $Zip).Length / 1MB, 2)
+            } else {
+                0
+            }
+        }
+    }
+}
+
+$Results | Format-Table -AutoSize
+
+Write-Host "`nMissing ZIP files: $(($Results | Where-Object { !$_.ZipExists }).Count)"
+Write-Host "Total ZIP size: $([math]::Round(($Results | Measure-Object ZipSizeMB -Sum).Sum, 2)) MB"
+
+
+
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$ModCache = "$env:USERPROFILE\go\pkg\mod"
+$DownloadCache = "$ModCache\cache\download"
+
+$Results = foreach ($Dependency in Get-Content "$Root\docker-go-modules.txt") {
+    if ($Dependency -match '^(.+)@([^@]+)$') {
+        $ModulePath = $Matches[1]
+        $Version = $Matches[2]
+
+        $EscapedPath = [regex]::Replace(
+            $ModulePath,
+            '[A-Z]',
+            { param($m) '!' + $m.Value.ToLowerInvariant() }
+        )
+
+        $Source = Join-Path $ModCache "$EscapedPath@$Version"
+        $Download = Join-Path $DownloadCache "$EscapedPath\@v\$Version"
+
+        $SourceExists = Test-Path $Source
+        $SourceSize = 0
+
+        if ($SourceExists) {
+            $SourceSize = (
+                Get-ChildItem $Source -Recurse -File |
+                Measure-Object Length -Sum
+            ).Sum
+        }
+
+        [PSCustomObject]@{
+            Module       = $Dependency
+            Source       = $SourceExists
+            ZIP          = Test-Path "$Download.zip"
+            MOD          = Test-Path "$Download.mod"
+            INFO         = Test-Path "$Download.info"
+            SourceSizeMB = [math]::Round($SourceSize / 1MB, 2)
+        }
+    }
+}
+
+$Results | Format-Table -AutoSize
+
+Write-Host "`nMissing source directories: $(($Results | Where-Object { !$_.Source }).Count)"
+
+
+
+
+
+$Root = (Get-Location).Path
+$DownloadCache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+$Proxy = Join-Path $Root "docker-go-proxy"
+
+New-Item -ItemType Directory -Force -Path $Proxy | Out-Null
+
+$Copied = 0
+$Missing = @()
+
+foreach ($Dependency in Get-Content "$Root\docker-go-modules.txt") {
+    if ($Dependency -notmatch '^(.+)@([^@]+)$') {
+        continue
+    }
+
+    $ModulePath = $Matches[1]
+    $Version = $Matches[2]
+
+    $EscapedPath = [regex]::Replace(
+        $ModulePath,
+        '[A-Z]',
+        { param($m) '!' + $m.Value.ToLowerInvariant() }
+    )
+
+    $RelativePath = "$EscapedPath\@v"
+    $SourceDir = Join-Path $DownloadCache $RelativePath
+    $TargetDir = Join-Path $Proxy $RelativePath
+
+    foreach ($Extension in @("zip", "mod", "info")) {
+        $FileName = "$Version.$Extension"
+        $SourceFile = Join-Path $SourceDir $FileName
+
+        if (Test-Path $SourceFile) {
+            New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
+            Copy-Item $SourceFile $TargetDir -Force
+            $Copied++
+        }
+        else {
+            $Missing += "$ModulePath@$Version ($Extension)"
+        }
+    }
+}
+
+$Size = (Get-ChildItem $Proxy -Recurse -File |
+    Measure-Object Length -Sum).Sum
+
+Write-Host "`nCopied files: $Copied"
+Write-Host "Missing files: $($Missing.Count)"
+Write-Host "Proxy size: $([math]::Round($Size / 1MB, 2)) MB"
+Write-Host "Proxy path: $Proxy"
+
+$Missing | ForEach-Object { Write-Host $_ }
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$Proxy = Join-Path $Root "docker-go-proxy"
+$ProxyUri = ([System.Uri]::new($Proxy)).AbsoluteUri
+
+$TestCache = Join-Path $env:TEMP "go-docker-proxy-test"
+
+New-Item -ItemType Directory -Force -Path $TestCache | Out-Null
+
+$env:GOPROXY = $ProxyUri
+$env:GOSUMDB = "off"
+$env:GOMODCACHE = $TestCache
+
+$Results = @()
+
+foreach ($ModuleDir in @(
+    "$Root\go",
+    "$Root\go\NeuroCallAi"
+)) {
+    Push-Location $ModuleDir
+
+    Write-Host "`n===== Testing $ModuleDir ====="
+
+    go mod download
+    $ExitCode = $LASTEXITCODE
+
+    $Results += [PSCustomObject]@{
+        Module = Split-Path $ModuleDir -Leaf
+        ExitCode = $ExitCode
+    }
+
+    Pop-Location
+}
+
+Write-Host "`n===== RESULTS ====="
+$Results | Format-Table -AutoSize
+
+Remove-Item Env:\GOPROXY
+Remove-Item Env:\GOSUMDB
+Remove-Item Env:\GOMODCACHE
+
+
+$Cache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+$Proxy = Join-Path (Get-Location).Path "docker-go-proxy"
+
+$Relative = "github.com\klauspost\cpuid\v2\@v"
+$Source = Join-Path $Cache $Relative
+$Target = Join-Path $Proxy $Relative
+
+New-Item -ItemType Directory -Force -Path $Target | Out-Null
+
+foreach ($Ext in @("mod", "info", "zip")) {
+    $File = "v2.0.1.$Ext"
+    $Path = Join-Path $Source $File
+
+    if (Test-Path $Path) {
+        Copy-Item $Path $Target -Force
+        Write-Host "Copied: $File"
+    }
+    else {
+        Write-Host "MISSING: $File"
+    }
+}
+
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$TestCache = Join-Path $env:TEMP "go-docker-proxy-test"
+
+Remove-Item $TestCache -Recurse -Force -ErrorAction SilentlyContinue
+
+$env:GOPROXY = ([System.Uri]::new(
+    (Join-Path $Root "docker-go-proxy")
+)).AbsoluteUri
+
+$env:GOSUMDB = "off"
+$env:GOMODCACHE = $TestCache
+
+Push-Location "$Root\go"
+go mod download
+Write-Host "ROOT EXIT: $LASTEXITCODE"
+Pop-Location
+
+
+
+
+
+$Cache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+
+$Checks = @(
+    "github.com\klauspost\cpuid\v2\@v\v2.0.1.mod",
+    "github.com\klauspost\cpuid\v2\@v\v2.0.1.info",
+    "github.com\klauspost\cpuid\v2\@v\v2.0.1.zip",
+    "golang.org\x\text\@v\v0.3.8.mod",
+    "golang.org\x\text\@v\v0.3.8.info",
+    "golang.org\x\text\@v\v0.3.8.zip"
+)
+
+$Checks | ForEach-Object {
+    $Path = Join-Path $Cache $_
+
+    [PSCustomObject]@{
+        File = $_
+        Exists = Test-Path $Path
+    }
+} | Format-Table -AutoSize
+
+
+
+
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$DownloadCache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+$Proxy = Join-Path $Root "docker-go-proxy"
+
+$GoSums = @(
+    "$Root\go\go.sum",
+    "$Root\go\NeuroCallAi\go.sum"
+)
+
+$Dependencies = foreach ($GoSum in $GoSums) {
+    if (Test-Path $GoSum) {
+        Get-Content $GoSum | ForEach-Object {
+            $Parts = $_ -split '\s+'
+
+            if ($Parts.Count -ge 2) {
+                $Version = $Parts[1] -replace '/go\.mod$', ''
+
+                "$($Parts[0])@$Version"
+            }
+        }
+    }
+}
+
+$Dependencies = $Dependencies | Sort-Object -Unique
+
+$Copied = 0
+$Missing = @()
+
+foreach ($Dependency in $Dependencies) {
+    if ($Dependency -notmatch '^(.+)@([^@]+)$') {
+        continue
+    }
+
+    $ModulePath = $Matches[1]
+    $Version = $Matches[2]
+
+    $EscapedPath = [regex]::Replace(
+        $ModulePath,
+        '[A-Z]',
+        { param($m) '!' + $m.Value.ToLowerInvariant() }
+    )
+
+    $Relative = "$EscapedPath\@v"
+    $Source = Join-Path $DownloadCache $Relative
+    $Target = Join-Path $Proxy $Relative
+
+    foreach ($Extension in @("mod", "info", "zip")) {
+        $File = "$Version.$Extension"
+        $SourceFile = Join-Path $Source $File
+
+        if (Test-Path $SourceFile) {
+            New-Item -ItemType Directory -Force -Path $Target |
+                Out-Null
+
+            Copy-Item $SourceFile $Target -Force
+            $Copied++
+        }
+        else {
+            $Missing += "$Dependency ($Extension)"
+        }
+    }
+}
+
+$Size = (Get-ChildItem $Proxy -Recurse -File |
+    Measure-Object Length -Sum).Sum
+
+Write-Host "`nDependencies: $($Dependencies.Count)"
+Write-Host "Copied files: $Copied"
+Write-Host "Missing files: $($Missing.Count)"
+Write-Host "Proxy size: $([math]::Round($Size / 1MB, 2)) MB"
+
+
+
+
+$Root = (Get-Location).Path
+$DownloadCache = "$env:USERPROFILE\go\pkg\mod\cache\download"
+$Proxy = Join-Path $Root "docker-go-proxy"
+
+$Copied = 0
+
+foreach ($GoSum in @(
+    "$Root\go\go.sum",
+    "$Root\go\NeuroCallAi\go.sum"
+)) {
+    if (!(Test-Path $GoSum)) { continue }
+
+    Get-Content $GoSum | ForEach-Object {
+        $Parts = $_ -split '\s+'
+        if ($Parts.Count -lt 2) { return }
+
+        $ModulePath = $Parts[0]
+        $Version = $Parts[1] -replace '/go\.mod$', ''
+
+        if ($ModulePath -eq "go-mongo-vue-extention-go/NeuroCallAi") {
+            return
+        }
+
+        $EscapedPath = [regex]::Replace(
+            $ModulePath,
+            '[A-Z]',
+            { param($m) '!' + $m.Value.ToLowerInvariant() }
+        )
+
+        $Source = Join-Path $DownloadCache "$EscapedPath\@v"
+        $Target = Join-Path $Proxy "$EscapedPath\@v"
+
+        New-Item -ItemType Directory -Force -Path $Target | Out-Null
+
+        foreach ($Ext in @("mod", "info", "zip")) {
+            $File = "$Version.$Ext"
+            $SourceFile = Join-Path $Source $File
+
+            if (Test-Path $SourceFile) {
+                Copy-Item $SourceFile $Target -Force
+                $Copied++
+            }
+        }
+    }
+}
+
+Write-Host "Copied files: $Copied"
+
+
+
+
+
+
+$Root = (Get-Location).Path
+$Proxy = Join-Path $Root "docker-go-proxy"
+$TestCache = Join-Path $env:TEMP "go-docker-proxy-test"
+
+Remove-Item $TestCache -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path $TestCache | Out-Null
+
+$env:GOPROXY = ([System.Uri]::new($Proxy)).AbsoluteUri
+$env:GOSUMDB = "off"
+$env:GOMODCACHE = $TestCache
+
+try {
+    foreach ($ModuleDir in @(
+        "$Root\go",
+        "$Root\go\NeuroCallAi"
+    )) {
+        Write-Host "`nTesting: $ModuleDir" -ForegroundColor Cyan
+
+        Push-Location $ModuleDir
+        go mod download
+        $Code = $LASTEXITCODE
+        Pop-Location
+
+        Write-Host "Exit code: $Code"
+    }
+}
+finally {
+    Remove-Item Env:\GOPROXY -ErrorAction SilentlyContinue
+    Remove-Item Env:\GOSUMDB -ErrorAction SilentlyContinue
+    Remove-Item Env:\GOMODCACHE -ErrorAction SilentlyContinue
+}
+
+
+
+
+
+
+
+
+
+
+$config = docker compose config --format json | ConvertFrom-Json
+
+$config.services.go.build | Format-List *
+
+
+
+
+
+
+Add-Content .dockerignore "`n!docker-go-proxy/`n!docker-go-proxy/**"
+
+
+Get-ChildItem -Force -Name .dockerignore
+
+
+
+Get-Content .dockerignore
+
+
+
+
+
+
+
+
+
+
+$Proxy = ".\docker-go-proxy"
+
+Write-Host "Proxy exists: $(Test-Path $Proxy)"
+Write-Host "Proxy files: $((Get-ChildItem $Proxy -Recurse -File | Measure-Object).Count)"
+
+
+
+
+$Path = ".\go\NeuroCallAi\logs\testingLogAnalizor"
+
+Write-Host "Package exists: $(Test-Path $Path)"
+
+if (Test-Path $Path) {
+    Get-ChildItem $Path -Recurse -File |
+        Select-Object FullName, Length
+}
+
+
+
+
+$File = ".dockerignore"
+$Content = Get-Content $File
+
+$Content = $Content | Where-Object { $_ -ne "go/**/logs/" }
+
+$Content += @(
+    "go/logs/"
+    "go/NeuroCallAi/logs/*"
+    "!go/NeuroCallAi/logs/testingLogAnalizor/"
+    "!go/NeuroCallAi/logs/testingLogAnalizor/**"
+)
+
+Set-Content $File $Content
+
+
+
+
+
+Remove-Item .\NeuroCallAi\go.mod
+
+if (Test-Path .\NeuroCallAi\go.sum) {
+    Remove-Item .\NeuroCallAi\go.sum
+}
+
+
+
+
+go/dockerfile ['inja darim az 1 image dg vase vabastegy ha stfade mikonim']
+
+
+# Build stage
+FROM golang:1.26.4-bookworm AS builder
+#FROM chat_server-go:go AS builder
+
+ENV GOTOOLCHAIN=local
+ENV GOPATH=/go
+ENV GOMODCACHE=/go/pkg/mod
+ENV CGO_ENABLED=1
+ENV GOOS=linux
+ENV GOARCH=amd64
+ENV GOPROXY=file:///go-proxy
+ENV GOSUMDB=off
+
+WORKDIR /app/go
+
+COPY go/ ./
+COPY docker-go-proxy/ /go-proxy/
+
+RUN go version && \
+    go mod download && \
+    cd NeuroCallAi && go mod download
+
+RUN go build -o server .
+
+# Runtime stage
+FROM chat_server-go:latest AS runtime
+
+WORKDIR /app/go
+
+COPY --from=builder /app/go/server ./server
+COPY --from=builder /app/go/NeuroCallAi ./NeuroCallAi
+
+COPY --from=builder \
+    /go/pkg/mod/github.com/k2-fsa/sherpa-onnx-go-linux@v1.13.8/lib/x86_64-unknown-linux-gnu/ \
+    /go/pkg/mod/github.com/k2-fsa/sherpa-onnx-go-linux@v1.13.8/lib/x86_64-unknown-linux-gnu/
+
+ENV LD_LIBRARY_PATH="/go/pkg/mod/github.com/k2-fsa/sherpa-onnx-go-linux@v1.13.8/lib/x86_64-unknown-linux-gnu"
+
+EXPOSE 8080/tcp
+EXPOSE 5060/udp
+EXPOSE 10000-20000/udp
+
+CMD ["./server"]
+
+
+
+
+
+
+docker pull mirror.gcr.io/library/golang:1.26.4-bookworm
+docker pull mirror.gcr.io/library/debian:bookworm-slim
+# or
+docker pull public.ecr.aws/docker/library/golang:1.26-bookworm
+docker pull public.ecr.aws/docker/library/debian:bookworm-slim
+
+
+
+
+Write-Host "`n========== WINDOWS FREE DISK =========="
+Get-PSDrive C | Select-Object Name,
+    @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}},
+    @{Name="UsedGB";Expression={[math]::Round($_.Used/1GB,2)}}
+
+Write-Host "`n========== ECR GO PULL =========="
+docker pull --platform linux/amd64 public.ecr.aws/docker/library/golang:1.26-bookworm
+
+
+
+
+docker builder prune
+
+
+
+Write-Host "`n========== DOCKER DESKTOP FILES =========="
+
+$paths = @(
+    "$env:LOCALAPPDATA\Docker",
+    "$env:LOCALAPPDATA\Docker\wsl",
+    "$env:APPDATA\Docker",
+    "C:\ProgramData\DockerDesktop"
+)
+
+foreach ($path in $paths) {
+    if (Test-Path $path) {
+        Write-Host "`n$path"
+        Get-ChildItem $path -Force -ErrorAction SilentlyContinue |
+            Select-Object Name, Length, LastWriteTime
+    }
+}
+
+Write-Host "`n========== LARGE PROJECT DATA =========="
+
+Get-ChildItem "C:\xampp\htdocs\go-mongo-vue-extention\go\NeuroCallAi\data" -Force |
+    Select-Object Name, Mode, LastWriteTime
+
+
+
+
+Write-Host "`n========== DOCKER VHDX FILES =========="
+
+Get-ChildItem "$env:LOCALAPPDATA\Docker\wsl" -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.Extension -eq ".vhdx" } |
+    Select-Object FullName,
+        @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}}
+
+Write-Host "`n========== LARGEST DOCKER FILES =========="
+
+Get-ChildItem "$env:LOCALAPPDATA\Docker" -Recurse -File -ErrorAction SilentlyContinue |
+    Sort-Object Length -Descending |
+    Select-Object -First 15 FullName,
+        @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}}
+
+
+
+
+Write-Host "`n========== NEUROCALL DATA SIZE =========="
+
+Get-ChildItem ".\go\NeuroCallAi\data" -Directory -Force |
+    ForEach-Object {
+        $size = (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue |
+            Measure-Object -Property Length -Sum).Sum
+
+        [PSCustomObject]@{
+            Directory = $_.Name
+            SizeGB = [math]::Round($size / 1GB, 2)
+        }
+    }
+
+
+
+
+
+Get-PSDrive C | Select-Object Name,
+    @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}}
+
+
+
+
+
+Write-Host "`n========== VHDX DETAILS =========="
+
+Get-Item "$env:LOCALAPPDATA\Docker\wsl\disk\docker_data.vhdx" |
+    Select-Object FullName,
+        @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}},
+        LastWriteTime
+
+Write-Host "`n========== OPTIMIZE-VHD AVAILABILITY =========="
+
+Get-Command Optimize-VHD -ErrorAction SilentlyContinue
+
+Write-Host "`n========== HYPER-V MODULE =========="
+
+Get-Module -ListAvailable Hyper-V |
+    Select-Object Name, Version
+
+
+
+
+
+Write-Host "`n========== ALL WINDOWS DRIVES =========="
+
+Get-PSDrive -PSProvider FileSystem |
+    Select-Object Name,
+        @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}},
+        @{Name="UsedGB";Expression={[math]::Round($_.Used/1GB,2)}}
+
+
+
+
+
+wsl --shutdown
+
+Get-Process "Docker Desktop","com.docker.backend","com.docker.proxy" `
+    -ErrorAction SilentlyContinue |
+    Select-Object ProcessName, Id
+
+
+
+Write-Host "`n========== DOCKER PROCESSES =========="
+
+Get-Process "Docker Desktop","com.docker.backend","com.docker.proxy" `
+    -ErrorAction SilentlyContinue |
+    Select-Object ProcessName, Id
+
+Write-Host "`n========== WSL STATUS =========="
+
+wsl --shutdown
+wsl --list --verbose
+
+Write-Host "`n========== VHDX =========="
+
+Test-Path "$env:LOCALAPPDATA\Docker\wsl\disk\docker_data.vhdx"
+
+
+
+
+$vhd = "$env:LOCALAPPDATA\Docker\wsl\disk\docker_data.vhdx"
+$script = "$env:TEMP\compact-docker-vhd.txt"
+
+Write-Host "`n========== BEFORE =========="
+Get-Item $vhd |
+    Select-Object FullName,
+        @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}}
+
+@"
+select vdisk file="$vhd"
+compact vdisk
+exit
+"@ | Set-Content $script -Encoding ASCII
+
+Write-Host "`n========== DISKPART COMPACT =========="
+diskpart /s $script
+
+Write-Host "`n========== AFTER =========="
+Get-Item $vhd |
+    Select-Object FullName,
+        @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}}
+
+Write-Host "`n========== FREE DISK =========="
+Get-PSDrive C |
+    Select-Object Name,
+        @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}}
+
+
+
+
+
+$images = @(
+    "golang:1.24-alpine",
+    "golang:1.26.4-alpine",
+    "mysql:8.0",
+    "mongo:4.4",
+    "nginx:latest",
+    "nginx:alpine",
+    "node:20-bullseye",
+    "php:8.2-cli"
+)
+
+foreach ($image in $images) {
+    docker image inspect $image --format '{{.RepoTags}} | {{.Size}} bytes' 2>$null
+}
+
+
+docker image ls
+docker system df
+
+
+
+
+docker system prune -a
+docker volume prune
+
+
+
+
+Write-Host "`n========== C DRIVE =========="
+
+Get-PSDrive C | Select-Object Name,
+    @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}}
+
+Write-Host "`n========== DOCKER =========="
+
+docker system df
+
+Write-Host "`n========== IMAGES =========="
+
+docker image ls
+
+
+
+docker volume ls
+
+
+wsl -d docker-desktop -u root -- sh -lc "which fstrim; df -h; fstrim -av"
+
+
+
+
+
+$vhd = "$env:LOCALAPPDATA\Docker\wsl\disk\docker_data.vhdx"
+$script = "$env:TEMP\compact-docker-vhd.txt"
+
+@"
+select vdisk file="$vhd"
+compact vdisk
+exit
+"@ | Set-Content $script -Encoding ASCII
+
+diskpart /s $script
+
+
+
+
+Get-Item $vhd | Select-Object FullName,
+    @{Name="SizeGB";Expression={[math]::Round($_.Length/1GB,2)}}
+
+Get-PSDrive C | Select-Object Name,
+    @{Name="FreeGB";Expression={[math]::Round($_.Free/1GB,2)}}
+
+
+
+ docker info
+>> docker images
+>> docker volume ls
+>> docker ps -a
+
+
+
+docker compose logs --tail=120 mongo
+
+
+
+docker ps -a --filter "name=go-server"
+docker inspect go-server --format '{{.State.Status}} | {{.State.Pid}}'
+
+
+
+
+docker stop --time 10 go-server
+
+
+
+docker kill go-server
+
+
+
+docker rm go-server
+
+
+
+taskkill /F /IM "Docker Desktop.exe"
+taskkill /F /IM "com.docker.backend.exe"
+taskkill /F /IM "com.docker.build.exe"
+
+
+
+wsl --shutdown
+
+
+
+Start-Process "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe"
+
+
+
+shutdown /r /t 0
+
+
+
+
+Get-ChildItem \\.\pipe\ |
+    Where-Object { $_.Name -match "docker" } |
+    Select-Object Name
+
+
+
+docker context ls
+
+
+
+Get-Process -Name "*docker*" -ErrorAction SilentlyContinue |
+    Select-Object Name, Id, CPU, Responding
+
+
+
+Get-Service com.docker.service
+
+
+
+Start-Service com.docker.service
+
+
+
+docker --context desktop-linux version
+
+
+
+Get-Process |
+Where-Object {
+    $_.ProcessName -match 'docker|vmmem|wsl'
+} |
+Select-Object ProcessName, Id, CPU, Responding
+
+
+
+$log = "$env:LOCALAPPDATA\Docker\log\host"
+Get-ChildItem $log -Recurse -File -ErrorAction SilentlyContinue |
+Sort-Object LastWriteTime -Descending |
+Select-Object -First 10 FullName, LastWriteTime
+
+
+
+Get-ChildItem \\.\pipe\ |
+Where-Object {
+    $_.Name -match 'dockerDesktopLinuxEngine|docker_engine_linux'
+} |
+Select-Object Name
+
+
+
+Get-Content "$env:LOCALAPPDATA\Docker\log\host\monitor.log" -Tail 100
+
+
+
+Get-ChildItem "$env:LOCALAPPDATA\Docker\log" -Recurse -File |
+Where-Object {
+    $_.Name -match 'backend|dockerd|containerd|wsl'
+} |
+Sort-Object LastWriteTime -Descending |
+Select-Object -First 15 FullName, LastWriteTime
+
+
+
+wsl -d docker-desktop -e sh -lc "ps"
+
+
+
+wsl -d docker-desktop -e sh -lc "docker version"
+
+
+
+wsl -d docker-desktop -e sh -lc "wget -qO- --timeout=5 http://localhost:2375/_ping"
+
+
+
+curl.exe --max-time 5 --noproxy "*" -i http://localhost:2375/_ping
+
+
+
+wsl -d docker-desktop -e sh -lc "echo '--- SOCKETS ---'; ls -l /var/run/docker.sock /run/docker.sock 2>&1; echo '--- DAEMON CONFIG ---'; cat /run/config/docker/daemon.json 2>&1"
+
+
+
+docker --context desktop-linux --debug info
+
+
+
+docker compose logs --tail=80
+
+
+
+docker compose start
+
+
+
+docker --context desktop-linux inspect go-server --format "ExitCode={{.State.ExitCode}} Error={{.State.Error}} OOMKilled={{.State.OOMKilled}} FinishedAt={{.State.FinishedAt}}"
+
+
+
+docker --context desktop-linux logs --tail 150 go-server
+
+
+
+docker context show
+
+
+
+docker --context desktop-linux compose ps -a
+
+
+
+docker --context desktop-linux inspect go-server --format "Status={{.State.Status}} StartedAt={{.State.StartedAt}} FinishedAt={{.State.FinishedAt}} ExitCode={{.State.ExitCode}} RestartCount={{.RestartCount}}"
+
+
+
+
+docker --context desktop-linux logs --since 10m --tail 100 go-server
+
+
+
+docker --context desktop-linux inspect go-server --format "{{json .State.Health}}"
+
+
+
+Get-Location
+
+
+
+$files = @(
+    "..\onnxruntime.dll",
+    "..\sherpa-onnx-c-api.dll",
+    "..\sherpa-onnx-cxx-api.dll"
+)
+
+foreach ($file in $files) {
+    $path = (Resolve-Path $file).Path
+    $stream = [System.IO.File]::OpenRead($path)
+    $reader = [System.IO.BinaryReader]::new($stream)
+
+    try {
+        $stream.Position = 0x3C
+        $peOffset = $reader.ReadInt32()
+        $stream.Position = $peOffset
+        $signature = $reader.ReadUInt32()
+        $machine = $reader.ReadUInt16()
+
+        $architecture = switch ($machine) {
+            0x8664 { "x64" }
+            0x014c { "x86" }
+            0xAA64 { "ARM64" }
+            default { "Unknown: $machine" }
+        }
+
+        [PSCustomObject]@{
+            File = [System.IO.Path]::GetFileName($path)
+            PEValid = ($signature -eq 0x00004550)
+            Architecture = $architecture
+        }
+    }
+    finally {
+        $reader.Dispose()
+        $stream.Dispose()
+    }
+}
+
+
+
+Get-Command dumpbin.exe -ErrorAction SilentlyContinue
+
+
+
+
+dumpbin /headers ..\onnxruntime.dll | Select-String "machine"
+dumpbin /headers ..\sherpa-onnx-c-api.dll | Select-String "machine"
+dumpbin /headers ..\sherpa-onnx-cxx-api.dll | Select-String "machine"
+
+
+
+
+$files = @(
+    "..\onnxruntime.dll",
+    "..\sherpa-onnx-c-api.dll",
+    "..\sherpa-onnx-cxx-api.dll"
+)
+
+foreach ($file in $files) {
+    $path = (Resolve-Path $file).Path
+    $stream = [System.IO.File]::OpenRead($path)
+    $reader = [System.IO.BinaryReader]::new($stream)
+
+    try {
+        $stream.Position = 0x3C
+        $peOffset = $reader.ReadInt32()
+        $stream.Position = $peOffset
+        $signature = $reader.ReadUInt32()
+        $machine = $reader.ReadUInt16()
+
+        $architecture = switch ($machine) {
+            0x8664 { "x64" }
+            0x014c { "x86" }
+            0xAA64 { "ARM64" }
+            default { "Unknown: $machine" }
+        }
+
+        [PSCustomObject]@{
+            File = [System.IO.Path]::GetFileName($path)
+            PEValid = ($signature -eq 0x00004550)
+            Architecture = $architecture
+        }
+    }
+    finally {
+        $reader.Dispose()
+        $stream.Dispose()
+    }
+}
+
+
+
+$names = @(
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+    "msvcp140.dll",
+    "libgcc_s_seh-1.dll",
+    "libstdc++-6.dll",
+    "libwinpthread-1.dll",
+    "libgomp-1.dll",
+    "libomp.dll"
+)
+
+foreach ($name in $names) {
+    Write-Host "`n$name"
+    where.exe $name 2>$null
+}
+
+
+
+
+
+
+$files = @(
+    "C:\msys64\ucrt64\bin\libgcc_s_seh-1.dll",
+    "C:\msys64\ucrt64\bin\libstdc++-6.dll",
+    "C:\msys64\ucrt64\bin\libwinpthread-1.dll",
+    "C:\msys64\ucrt64\bin\libgomp-1.dll",
+    "C:\Windows\System32\vcruntime140.dll",
+    "C:\Windows\System32\msvcp140.dll"
+)
+
+foreach ($file in $files) {
+    if (!(Test-Path $file)) {
+        Write-Host "$file : NOT FOUND"
+        continue
+    }
+
+    $stream = [System.IO.File]::OpenRead($file)
+    $reader = [System.IO.BinaryReader]::new($stream)
+
+    try {
+        $stream.Position = 0x3C
+        $peOffset = $reader.ReadInt32()
+        $stream.Position = $peOffset + 4
+        $machine = $reader.ReadUInt16()
+
+        $arch = switch ($machine) {
+            0x8664 { "x64" }
+            0x014c { "x86" }
+            0xAA64 { "ARM64" }
+            default { "Unknown: $machine" }
+        }
+
+        [PSCustomObject]@{
+            File = [System.IO.Path]::GetFileName($file)
+            Architecture = $arch
+        }
+    }
+    finally {
+        $reader.Dispose()
+        $stream.Dispose()
+    }
+}
+
+
+
+
+docker compose port mongodb 27017
+
+
+
+Get-Service com.docker.service
